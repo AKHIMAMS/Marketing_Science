@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketing Science: the Market</title>
+<style>
+  :root {
+    --bg: #fbfaf6; --panel: rgba(255, 255, 255, .9); --solid: #ffffff; --ink: #1d2330; --muted: #5c6475; --line: #e4e1d8;
+    --accent: #f2b705; --accent-soft: #fff4cc; --accent-ink: #5a4300; --blue: #2f6fde; --blue-soft: #e6eefc;
+    --ok: #1d8a4e; --ok-soft: #e2f5ea; --no: #c23b32; --street: #ece8dc;
+    --c1: #257de0; --c2: #f47230; --c3: #00b894; --c4: #ee7fac; --c5: #6a4ce2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171f; --panel: rgba(28, 33, 44, .9); --solid: #1c212c; --ink: #ecedf1; --muted: #a3aabb; --line: #2e3545;
+      --accent-soft: #3b3210; --accent-ink: #ffe28a; --blue: #7aa7f5; --blue-soft: #1e2b45;
+      --ok: #4fc586; --ok-soft: #173326; --no: #f0786f; --street: #1b2029;
+      --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #e24d8b; --c5: #9887ef;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; overflow: hidden; }
+
+  /* ---------- Layout: two halves; the left half split into two ---------- */
+  .page { position: relative; z-index: 1; height: 100vh; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 18px 18px 96px; pointer-events: none; }
+  .left { display: grid; grid-template-rows: 1fr 1fr; gap: 18px; min-height: 0; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; pointer-events: auto; min-height: 0; backdrop-filter: blur(3px); }
+  .profile { padding: 26px 28px; display: flex; flex-direction: column; justify-content: center; overflow: auto; }
+  .window { border: 2px dashed var(--line); border-radius: 18px; position: relative; overflow: hidden; }   /* lower-left half: reserved for later */
+  .course { padding: 24px 26px; overflow: auto; }
+
+  .eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: 12px; font-weight: 700; color: var(--accent-ink); background: var(--accent-soft); display: inline-block; padding: 3px 10px; border-radius: 99px; align-self: flex-start; }
+  h1 { font-size: 30px; line-height: 1.15; margin: 12px 0 4px; }
+  h2 { font-size: 22px; line-height: 1.2; margin: 0 0 4px; }
+  .role { font-size: 18px; font-weight: 600; margin: 0 0 10px; }
+  .todo { color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; padding: 2px 8px; }
+  .bio { margin: 0 0 6px; padding-left: 18px; color: var(--muted); }
+  .bio li { margin-bottom: 3px; }
+  p { margin: 0 0 10px; }
+  .muted { color: var(--muted); font-size: 14px; }
+
+  /* ---------- The token ---------- */
+  .token-row { display: flex; align-items: center; gap: 18px; margin-top: 14px; flex-wrap: wrap; }
+  .token { width: 104px; height: 104px; border-radius: 50%; border: 0; cursor: pointer; flex: none; font: inherit; font-weight: 800; letter-spacing: .1em; color: #4a3600;
+    background: radial-gradient(circle at 32% 28%, #fff3b0, #f2b705 58%, #c58f00); box-shadow: 0 0 0 5px #d9a200 inset, 0 0 0 9px #ffe07a inset, 0 6px 0 #a87a00, 0 10px 18px rgba(0, 0, 0, .25);
+    transition: transform .15s, box-shadow .15s; animation: bob 2.6s ease-in-out infinite; }
+  .token:hover { transform: translateY(-3px) rotate(-6deg); }
+  .token:active { transform: translateY(4px); box-shadow: 0 0 0 5px #d9a200 inset, 0 0 0 9px #ffe07a inset, 0 2px 0 #a87a00, 0 4px 8px rgba(0, 0, 0, .25); }
+  .token.flip { animation: flip .6s ease-in-out; }
+  @keyframes bob { 50% { transform: translateY(-5px); } }
+  @keyframes flip { 50% { transform: rotateY(180deg) scale(1.1); } }
+  .token-text { flex: 1; min-width: 200px; }
+  .token-text b { display: block; font-size: 17px; }
+
+  /* ---------- Course contents ---------- */
+  .part { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; margin: 18px 0 6px; }
+  .lvl { display: grid; grid-template-columns: 70px 1fr 24px; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px;
+    background: var(--solid); color: var(--ink); text-decoration: none; cursor: pointer; width: 100%; text-align: left; font: inherit; transition: transform .12s, border-color .12s; }
+  .lvl:hover { border-color: var(--accent); transform: translateX(3px); }
+  .lvl .k { font-size: 12px; color: var(--accent-ink); background: var(--accent-soft); border-radius: 99px; padding: 2px 8px; text-align: center; font-weight: 700; }
+  .lvl b { display: block; line-height: 1.3; }
+  .lvl span.d { font-size: 13px; color: var(--muted); }
+  .lvl .lock { font-size: 16px; text-align: center; }
+  .banner { background: var(--blue-soft); border-radius: 12px; padding: 10px 14px; font-size: 14px; margin: 12px 0 4px; }
+
+  /* ---------- The cartoon stage ---------- */
+  .stage { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+  .street { position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: var(--street); border-top: 2px solid var(--line); }
+  .sprite { position: absolute; left: 0; top: 0; will-change: transform; }
+  .sprite svg { display: block; overflow: visible; }
+  .tag { position: absolute; left: 50%; top: -18px; transform: translateX(-50%); font-size: 11px; font-weight: 700; white-space: nowrap; background: var(--solid); border: 1px solid var(--line); border-radius: 99px; padding: 0 7px; color: var(--ink); }
+  .ink { stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  #imp { cursor: pointer; }
+  .person { cursor: pointer; bottom: 14px; top: auto; }
+  .person svg { animation: walk .5s ease-in-out infinite; }
+  @keyframes walk { 50% { transform: translateY(-3px) rotate(3deg); } }
+  .bubble { position: absolute; left: 50%; top: -24px; transform: translateX(-50%); font-size: 12px; font-weight: 800; background: var(--ok); color: #fff; border-radius: 99px; padding: 1px 8px; white-space: nowrap; opacity: 0; transition: opacity .2s; }
+  .person.bought .bubble { opacity: 1; }
+  .pop { position: absolute; font-weight: 800; font-size: 15px; color: var(--ok); pointer-events: none; animation: pop .9s ease-out forwards; }
+  @keyframes pop { to { transform: translateY(-40px); opacity: 0; } }
+  #board { position: absolute; bottom: 6px; left: 64%; }
+
+  /* Scenes that live in the lower-left window */
+  .window { display: flex; justify-content: space-evenly; align-items: flex-end; gap: 10px; padding: 10px 10px 44px; }
+  .scene { position: relative; flex: none; pointer-events: none; }
+  .scene .cap { position: absolute; left: -6px; right: -6px; top: 100%; margin-top: 4px; text-align: center; font-size: 11px; line-height: 1.25; color: var(--muted); }
+  #podium { width: 190px; height: 150px; }
+  .step { position: absolute; bottom: 14px; width: 56px; background: var(--line); border: 2px solid var(--ink); border-bottom: 0; border-radius: 6px 6px 0 0; text-align: center; font-weight: 800; font-size: 14px; color: var(--muted); padding-top: 2px; }
+  .bidder { position: absolute; width: 44px; transition: left .7s cubic-bezier(.5, 1.6, .5, 1), bottom .7s cubic-bezier(.5, 1.6, .5, 1); }
+  .bidder .tag { top: -16px; }
+  #tug { width: 170px; height: 90px; }
+  #tug .rope { position: absolute; left: 0; right: 0; bottom: 20px; animation: tug 3.2s ease-in-out infinite; }
+  #tug .rope svg { width: 100%; height: auto; }
+  @keyframes tug { 0%, 100% { transform: translateX(-9px); } 50% { transform: translateX(9px); } }
+  #confused { width: 180px; height: 150px; }
+  @media (max-width: 1240px) { .scene { zoom: .82; } }
+  @media (max-width: 1040px) { .scene { zoom: .68; } }
+  @media (max-width: 900px) { .scene { zoom: 1; } }
+  @media (max-width: 640px) { .scene { zoom: .6; } }
+  .sign { position: absolute; top: 8px; width: 82px; font-size: 11px; line-height: 1.25; text-align: center; background: var(--solid); border: 2px solid var(--ink); border-radius: 8px; padding: 4px; }
+  .sign b { display: block; font-size: 16px; }
+  .qm { position: absolute; font-weight: 800; font-size: 20px; color: var(--c2); animation: qm 2s ease-in-out infinite; }
+  @keyframes qm { 50% { transform: translateY(-8px) rotate(12deg); opacity: .4; } }
+  .eyes { animation: look 3s ease-in-out infinite; }
+  @keyframes look { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
+
+  .hud { position: fixed; z-index: 2; left: 18px; bottom: 22px; background: var(--solid); border: 1px solid var(--line); border-radius: 99px; padding: 7px 16px; font-size: 14px; box-shadow: 0 4px 14px rgba(0, 0, 0, .12); }
+  .hud b { font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 900px) {
+    body { overflow: auto; }
+    .page { height: auto; grid-template-columns: 1fr; padding-bottom: 110px; }
+    .left { grid-template-rows: auto 260px; }
+    .course { overflow: visible; }
+  }
+  @media (prefers-reduced-motion: reduce) { .token, .person svg, #tug .rope, .qm, .eyes { animation: none; } }
+</style>
+</head>
+<body>
+
+<!-- ============ Background cartoons. Decorative, so hidden from screen readers. ============ -->
+<div class="stage" id="stage" aria-hidden="true">
+  <div class="street"></div>
+
+  <!-- Billboard the audience walks up to -->
+  <div id="board">
+    <svg width="84" height="84" viewBox="0 0 120 120"><rect x="6" y="6" width="108" height="64" rx="8" fill="var(--accent)" class="ink"/><text x="60" y="34" text-anchor="middle" font-size="15" font-weight="800" fill="#2b2100">BRAND AD</text><text x="60" y="54" text-anchor="middle" font-size="11" fill="#2b2100">Buy today!</text><path d="M40 70v46M80 70v46" class="ink" fill="none"/></svg>
+  </div>
+
+  <!-- An impression, running away -->
+  <div class="sprite" id="imp" title="Catch me!">
+    <span class="tag">Impression</span>
+    <svg width="54" height="46" viewBox="0 0 54 46"><path d="M3 20Q27 -4 51 20Q27 44 3 20Z" fill="#fff" class="ink"/><circle cx="27" cy="20" r="9" fill="var(--c1)" class="ink"/><circle cx="27" cy="20" r="3.5" fill="#1d2330"/><path d="M20 36v8M34 36v8" class="ink" fill="none"/></svg>
+  </div>
+
+  <!-- A campaign, chasing it -->
+  <div class="sprite" id="camp">
+    <span class="tag">Campaign</span>
+    <svg width="70" height="56" viewBox="0 0 70 56"><path d="M8 20h12l24-14v40L20 34H8z" fill="var(--accent)" class="ink"/><circle cx="27" cy="23" r="2.8" fill="#1d2330"/><path d="M24 29q4 3 8 0" class="ink" fill="none"/><path d="M50 14q10 12 0 24M57 8q16 18 0 36" class="ink" fill="none"/><path d="M14 34v14M24 35v14" class="ink" fill="none"/></svg>
+  </div>
+</div>
+
+<main class="page">
+  <section class="left">
+
+    <!-- ============ Upper-left: profile and token ============ -->
+    <div class="panel profile">
+      <span class="eyebrow">Welcome to the Market</span>
+      <h1>Akshay Kumar M</h1>
+      <p class="role">Sr Analytics Consultant · Marketing Science</p>
+      <ul class="bio">
+        <li>Geo-based experimentation and media mix modelling</li>
+      </ul>
+      <div class="token-row">
+        <button class="token" id="token" type="button" aria-label="Token: enter the Market">TOKEN</button>
+        <div class="token-text">
+          <b>Would you like to know more about me?</b>
+          Hit the TOKEN to enter my Market and open the course.
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ Lower-left: reserved for later. For now, a clear window onto three cartoons. ============ -->
+    <div class="window" aria-hidden="true">
+      <div class="scene" id="podium"><div class="cap">Campaigns bidding for rank</div></div>
+      <div class="scene" id="tug">
+        <div class="rope">
+          <svg width="210" height="60" viewBox="0 0 210 60"><path d="M40 34H170" class="ink" fill="none"/><path d="M14 10h32v22q0 14 -16 22q-16 -8 -16 -22z" fill="var(--c1)" class="ink"/><text x="30" y="34" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">A</text><path d="M164 10h32v22q0 14 -16 22q-16 -8 -16 -22z" fill="var(--c2)" class="ink"/><text x="180" y="34" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">B</text><circle cx="105" cy="34" r="5" fill="var(--accent)" class="ink"/></svg>
+        </div>
+        <div class="cap">Brands competing for the same customer</div>
+      </div>
+      <div class="scene" id="confused">
+        <div class="sign" style="left:0">Platform says<b>620</b></div>
+        <div class="sign" style="right:0">My till says<b>380</b></div>
+        <span class="qm" style="left:70px;top:44px">?</span><span class="qm" style="left:104px;top:38px;animation-delay:.6s">?</span>
+        <svg width="190" height="150" viewBox="0 0 190 150" style="position:absolute;left:-5px;top:0"><circle cx="95" cy="92" r="20" fill="var(--accent-soft)" class="ink"/><g class="eyes"><circle cx="88" cy="90" r="2.6" fill="#1d2330"/><circle cx="102" cy="90" r="2.6" fill="#1d2330"/></g><path d="M88 101q7 -5 14 0" class="ink" fill="none"/><path d="M95 112v20M95 118l-14 8M95 118l14 8" class="ink" fill="none"/></svg>
+        <div class="cap">An advertiser with two different numbers</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Right half: the course ============ -->
+  <section class="panel course">
+    <span class="eyebrow">The course</span>
+    <h2 style="margin-top:10px">Marketing measurement: from the lemonade stand to MMM</h2>
+    <p class="muted">Eleven levels in plain language, each with simulators and a quiz, plus a glossary of 190 terms.</p>
+    <div class="banner">Pick any level to start, or hit the TOKEN to enter my Market first.</div>
+    <div id="toc"></div>
+  </section>
+</main>
+
+<div class="hud" aria-hidden="true">Impressions caught <b id="hudImp">0</b> · Sales <b id="hudSales">0</b> · <span id="hudHint">Try to catch the impression</span></div>
+
+<script>
+/* ---------- Course contents ---------- */
+const COURSE = 'course.html';
+const TOC = [
+  ['Part A · Foundations', [
+    ['Level 0', 'history', 'What marketing is and how it got here', 'The four Ps, a timeline, and four illustrated stories'],
+    ['Level 1', 'basics', 'The basics', 'Paying for results, and the question behind it all']]],
+  ['Part B · How digital advertising works', [
+    ['Level 2', 'ecosystem', 'The ecosystem: who is who', 'Advertisers, agencies, DSPs, exchanges, SSPs and publishers'],
+    ['Level 3', 'auctions', 'Auctions and real-time bidding', 'What happens in the tenth of a second before an advert appears'],
+    ['Level 4', 'brief', 'Before you set up: the brief', 'Goal, money, audience, creative, tracking and success measures'],
+    ['Level 5', 'building', 'Building the campaign', 'Structure, bidding, targeting and keywords, on Google and Meta'],
+    ['Level 6', 'optimising', 'Running and optimising', 'Reading the funnel, testing adverts and moving budget']]],
+  ['Part C · Measurement', [
+    ['Level 7', 'attribution', 'Attribution in depth', 'Windows, credit rules, blind spots and calibration'],
+    ['Level 8', 'incrementality', 'Incrementality and geo tests', 'Designing a test and reading its result'],
+    ['Practice', 'practice', 'Calculating the metrics', 'Eight formulas and three problems to solve'],
+    ['Level 9', 'mmm', 'MMM and reading results', 'Carryover, saturation, ranges and budget optimisation']]],
+  ['Reference', [['A to Z', 'glossary', 'Glossary', 'Every term in the course, searchable']]]
+];
+
+/* ---------- Small helpers ---------- */
+const $ = s => document.querySelector(s);
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); }
+  for (const kid of kids.flat()) if (kid != null) e.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return e;
+}
+
+/* ---------- Course list. Links go into the members folder, which is public for now. ---------- */
+const MEMBERS = 'members/';
+const box = $('#toc');
+TOC.forEach(([part, levels]) => {
+  box.append(el('div', { class: 'part' }, part));
+  levels.forEach(([k, id, title, desc]) => box.append(el('a', { class: 'lvl', href: MEMBERS + COURSE + '#' + id, 'aria-label': title },
+    el('span', { class: 'k' }, k), el('span', {}, el('b', {}, title), el('span', { class: 'd' }, desc)), el('span', { class: 'lock', 'aria-hidden': 'true' }, '→'))));
+});
+
+/* ---------- The token: a flip, then into the members area ---------- */
+$('#token').addEventListener('click', () => {
+  const t = $('#token'); t.classList.remove('flip'); void t.offsetWidth; t.classList.add('flip');
+  setTimeout(() => { location.href = MEMBERS; }, 450);
+});
+
+/* ---------- Cartoons ---------- */
+const stage = $('#stage'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let caught = 0, sales = 0;
+const hud = () => { $('#hudImp').textContent = caught; $('#hudSales').textContent = sales; };
+function pop(x, y, text) { const p = el('span', { class: 'pop', style: 'left:' + x + 'px;top:' + y + 'px' }, text); stage.append(p); setTimeout(() => p.remove(), 900); }
+
+/* 1. A campaign chasing an impression. Click the impression to catch it. */
+const imp = $('#imp'), camp = $('#camp');
+let phase = Math.random() * 10, ip = { x: 300, y: 200 }, cp = { x: 100, y: 300 };
+imp.addEventListener('click', () => { caught++; hud(); pop(ip.x, ip.y - 10, '+1 impression'); phase += 2 + Math.random() * 3; $('#hudHint').textContent = 'Now click a passer-by to make a sale'; });
+
+/* 5. An audience walking past the brand's advert: a few buy, most move on. Click one to make a sale. */
+const COLORS = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)'];
+const people = Array.from({ length: 8 }, (_, i) => {
+  const node = el('div', { class: 'sprite person' }, el('span', { class: 'bubble' }, 'Bought!'));
+  node.insertAdjacentHTML('beforeend', '<svg width="30" height="52" viewBox="0 0 30 52"><circle cx="15" cy="10" r="8" fill="var(--accent-soft)" class="ink"/><path d="M6 44V28q0 -8 9 -8q9 0 9 8v16z" class="ink body"/><path d="M11 44v7M19 44v7" class="ink" fill="none"/></svg>');
+  stage.append(node);
+  const p = { node, x: -60 - i * 190, speed: 0.5 + Math.random() * 0.5, decided: false };
+  node.querySelector('.body').style.fill = COLORS[i % COLORS.length];
+  node.addEventListener('click', () => buy(p, true));
+  return p;
+});
+function buy(p, byClick) {
+  if (p.node.classList.contains('bought')) return;
+  p.decided = true; p.node.classList.add('bought'); sales++; hud();
+  if (byClick) $('#hudHint').textContent = 'Each click is a conversion';
+  setTimeout(() => p.node.classList.remove('bought'), 1600);
+}
+
+/* 2. Campaigns bidding for rank: every few seconds the bids change and the order is reshuffled. */
+const podium = $('#podium'), STEPS = [[66, 70], [8, 46], [124, 30]];          // left offset and height of the 1st, 2nd and 3rd steps
+STEPS.forEach((st, i) => podium.append(el('div', { class: 'step', style: 'left:' + st[0] + 'px;height:' + st[1] + 'px' }, i + 1)));
+const bidders = [0, 1, 2].map(i => {
+  const node = el('div', { class: 'bidder' }, el('span', { class: 'tag' }, ''));
+  node.insertAdjacentHTML('beforeend', '<svg width="44" height="36" viewBox="0 0 70 56"><path d="M8 20h12l24-14v40L20 34H8z" class="ink" style="fill:' + COLORS[i] + '"/><circle cx="27" cy="23" r="2.8" fill="#1d2330"/><path d="M50 14q10 12 0 24" class="ink" fill="none"/></svg>');
+  podium.append(node);
+  return node;
+});
+function rebid() {
+  const bids = bidders.map(() => 1 + Math.random() * 4), order = [0, 1, 2].sort((a, b) => bids[b] - bids[a]);
+  order.forEach((who, rank) => {
+    const b = bidders[who];
+    b.style.left = (STEPS[rank][0] + 6) + 'px'; b.style.bottom = (STEPS[rank][1] + 14) + 'px';
+    b.querySelector('.tag').textContent = '$' + bids[who].toFixed(2) + (rank === 2 ? ' · outbid' : '');
+  });
+}
+rebid();
+if (!still) setInterval(rebid, 2600);
+
+/* The animation loop for the chase and the walkers */
+function frame(t) {
+  const w = innerWidth, h = innerHeight;
+  phase += 0.008;
+  ip.x = w * (0.5 + 0.42 * Math.sin(phase * 1.3)); ip.y = (h - 150) * (0.5 + 0.4 * Math.sin(phase * 2.1 + 1)) + 20;
+  cp.x += (ip.x - 90 - cp.x) * 0.02; cp.y += (ip.y + 6 - cp.y) * 0.02;
+  imp.style.transform = 'translate(' + ip.x + 'px,' + ip.y + 'px)';
+  camp.style.transform = 'translate(' + cp.x + 'px,' + cp.y + 'px) scaleX(' + (ip.x < cp.x ? -1 : 1) + ')';
+  const boardX = w * 0.64 + 40;
+  people.forEach(p => {
+    p.x += p.speed;
+    if (!p.decided && p.x > boardX - 20) { p.decided = true; if (Math.random() < 0.3) buy(p, false); }
+    if (p.x > w + 40) { p.x = -60 - Math.random() * 200; p.decided = false; p.speed = 0.5 + Math.random() * 0.5; }
+    p.node.style.transform = 'translateX(' + p.x + 'px)';
+  });
+  if (!still) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

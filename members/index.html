@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>My Market</title>
+<style>
+  :root { --bg: #fbfaf6; --solid: #ffffff; --ink: #1d2330; --muted: #5c6475; --line: #e4e1d8; --accent: #f2b705; --accent-soft: #fff4cc; --accent-ink: #5a4300; --blue: #2f6fde; --ok-soft: #e2f5ea; --ok: #1d8a4e; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14171f; --solid: #1c212c; --ink: #ecedf1; --muted: #a3aabb; --line: #2e3545; --accent-soft: #3b3210; --accent-ink: #ffe28a; --blue: #7aa7f5; --ok-soft: #173326; --ok: #4fc586; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 780px; margin: 0 auto; padding: 40px 20px 60px; }
+  .eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: 12px; font-weight: 700; color: var(--accent-ink); background: var(--accent-soft); display: inline-block; padding: 3px 10px; border-radius: 99px; }
+  h1 { font-size: 32px; line-height: 1.2; margin: 12px 0 4px; }
+  .role { font-size: 18px; font-weight: 600; margin: 0 0 14px; }
+  .hello { background: var(--ok-soft); border: 1px solid var(--ok); border-radius: 12px; padding: 10px 14px; margin: 0 0 20px; display: none; }
+  .todo { color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; padding: 2px 8px; }
+  .stalls { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 20px 0 28px; }
+  .stall { background: var(--solid); border: 1px solid var(--line); border-top: 5px solid var(--accent); border-radius: 14px; padding: 16px 18px; }
+  .stall b { display: block; margin-bottom: 4px; }
+  .cta { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { display: inline-block; font-weight: 700; text-decoration: none; border-radius: 10px; padding: 10px 20px; background: var(--accent); color: #2b2100; border: 1px solid var(--accent); }
+  .btn.ghost { background: none; color: var(--ink); border-color: var(--line); }
+  .muted { color: var(--muted); font-size: 14px; margin-top: 24px; }
+  @media (max-width: 640px) { .stalls { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <span class="eyebrow">My Market</span>
+  <h1>Akshay Kumar M</h1>
+  <p class="role">Sr Analytics Consultant · Marketing Science</p>
+  <p class="hello" id="hello" aria-live="polite"></p>
+
+  <div class="stalls">
+    <div class="stall"><b>What I work on</b>Geo-based experimentation and media mix modelling.</div>
+    <div class="stall"><b>Get in touch</b><a href="https://www.linkedin.com/in/akshay-kumar-m-5699407a" style="color:var(--blue)" target="_blank" rel="noopener">LinkedIn</a></div>
+  </div>
+
+  <div class="cta">
+    <a class="btn" href="course.html">Start the course</a>
+    <a class="btn ghost" href="../">Back to the front page</a>
+  </div>
+
+</main>
+
+<script>
+/* Used once the site is behind Cloudflare Access; on a public host it finds no email and does nothing.
+   Greets the visitor by the email they confirmed, and counts their visits in this browser.
+   The email comes from the login service; if it cannot be read, the greeting simply stays hidden. */
+(async () => {
+  let email = null;
+  try {
+    const r = await fetch('/cdn-cgi/access/get-identity', { credentials: 'same-origin' });
+    if (r.ok) email = (await r.json()).email || null;
+  } catch (e) { /* not behind the login service, for example when opened from disk */ }
+  if (!email) return;
+  let n = 1;
+  try {
+    const key = 'market-visits:' + email.toLowerCase();
+    n = (parseInt(localStorage.getItem(key), 10) || 0) + 1;
+    localStorage.setItem(key, String(n));
+  } catch (e) { /* storage blocked: show the greeting without a count */ }
+  const hello = document.getElementById('hello');
+  hello.textContent = (n > 1 ? 'Welcome back, ' : 'Welcome, ') + email + '. This is visit ' + n + ' from this browser.';
+  hello.style.display = 'block';
+})();
+</script>
+</body>
+</html>
